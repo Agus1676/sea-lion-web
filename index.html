@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SEA LION S.A. — Agencia Marítima | Puerto Quequén, Necochea</title>
-  <meta name="description" content="SEA LION S.A. Agencia Marítima en Necochea, Puerto Quequén, Argentina. Agenciamiento de buques bulk carrier, carga a granel, despacho aduanero y atención 24/7." />
+  <title>SEA LION S.A. — Agencia Marítima | Puerto Quequén</title>
+  <meta name="description" content="SEA LION S.A. Agencia Marítima en Necochea, Puerto Quequén, Argentina. Agenciamiento de buques graneleros bulk carrier, carga a granel, despacho aduanero y asistencia 24/7." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Top Scroll Progress Line -->
+  <div id="top-progress" class="top-progress" aria-hidden="true"></div>
+
   <!-- Preloader -->
   <div id="preloader" class="preloader" aria-live="polite">
     <div class="preloader-inner">
       <div class="preloader-brand">SEA LION S.A.</div>
-      <div class="preloader-sub">Puerto Quequén · Necochea</div>
       <div class="preloader-bar-track">
         <div id="preloader-bar" class="preloader-bar-fill"></div>
       </div>
@@ -23,15 +25,19 @@
     </div>
   </div>
 
-  <!-- Corporate Navigation -->
+  <!-- Modern Clean Header -->
   <header id="site-header" class="site-header">
     <div class="header-inner">
       <a href="#hero-stage" class="brand-mark" aria-label="SEA LION S.A.">
+        <svg class="brand-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5V16.5M12 16.5C8.2 16.5 5.2 14.1 4.5 11M12 16.5C15.8 16.5 18.8 14.1 19.5 11M7.5 7.5H16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="4.5" r="1.5" fill="currentColor"/>
+          <path d="M3 20.5C6 18.8 9 18.8 12 20.5C15 22.2 18 22.2 21 20.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
         <span class="brand-name">SEA LION S.A.</span>
       </a>
 
       <nav class="nav-links" aria-label="Navegación principal">
-        <a href="#hero-stage" data-i18n="nav.vessel">Operaciones</a>
         <a href="#puerto" data-i18n="nav.port">Puerto Quequén</a>
         <a href="#servicios" data-i18n="nav.services">Servicios</a>
         <a href="#contacto" data-i18n="nav.contact">Contacto</a>
@@ -48,173 +54,179 @@
   </header>
 
   <main>
-    <!-- 1. 3D Scroll-Driven Bulk Carrier Stage -->
+    <!-- 1. Full-Bleed 3D Bulk Carrier Stage -->
     <section id="hero-stage" class="hero-stage" aria-label="SEA LION S.A. Bulk Carrier">
       <div class="hero-sticky">
         <canvas id="ship-canvas" class="ship-canvas"></canvas>
         <div class="hero-scrim" aria-hidden="true"></div>
 
-        <!-- Minimal Scroll Telemetry -->
-        <div class="hero-meta-bar" aria-hidden="true">
-          <span data-i18n="hud.port">Puerto Quequén, Necochea · Argentina</span>
-          <span id="hatch-elevation" class="hidden-metric">0.0 m</span>
-          <span id="scroll-pct">00%</span>
-        </div>
-
-        <!-- Narrative Beats -->
         <div class="hero-beats">
           <article class="beat beat-1 active" data-beat="1">
-            <p class="beat-kicker" data-i18n="beat1.tag">Agencia Marítima · Puerto Quequén</p>
-            <h1 class="beat-title" data-i18n="beat1.title">Agenciamiento Marítimo de Precisión</h1>
+            <h1 class="beat-title" data-i18n="beat1.title">Agencia Marítima en Puerto Quequén</h1>
             <p class="beat-desc" data-i18n="beat1.desc">
-              Operaciones integrales para buques graneleros en la terminal atlántica más profunda de la provincia de Buenos Aires.
+              Atención integral de buques graneleros en Necochea. Operaciones continuas, despacho ágil y control total de carga a granel.
             </p>
-            <div class="scroll-cue">
-              <span class="scroll-cue-line"></span>
-              <span data-i18n="beat1.cue">Desliza para inspeccionar las 6 bodegas</span>
+            <div class="hero-inline-actions">
+              <a href="#contacto" class="btn-solid-light" data-i18n="beat1.cta">Coordinar Escala</a>
+              <span class="scroll-hint" data-i18n="beat1.cue">Desliza para abrir bodegas ↓</span>
             </div>
           </article>
 
           <article class="beat beat-2" data-beat="2">
-            <p class="beat-kicker" data-i18n="beat2.tag">Capacidad Bulk Carrier</p>
-            <h2 class="beat-title-sm" data-i18n="beat2.title">6 Bodegas. Control Total de Carga.</h2>
+            <h2 class="beat-title-sm" data-i18n="beat2.title">6 Bodegas. Precisión en cada tonelada.</h2>
             <p class="beat-desc" data-i18n="beat2.desc">
-              Coordinamos estiba, draft surveys y despacho de trigo, cebada, soja, maíz, girasol y fertilizantes las 24 horas.
+              Supervisión de embarque de cereales, oleaginosas y descarga de fertilizantes con draft surveys y coordinación de estiba 24/7.
             </p>
           </article>
 
           <article class="beat beat-3" data-beat="3">
-            <p class="beat-kicker" data-i18n="beat3.tag">Asistencia 24/7/365</p>
-            <h2 class="beat-title-sm" data-i18n="beat3.title">Del Mar Abierto a Muelle Sin Demoras</h2>
+            <h2 class="beat-title-sm" data-i18n="beat3.title">Del Atlántico a muelle sin demoras.</h2>
             <p class="beat-desc" data-i18n="beat3.desc">
-              Representación ante Prefectura Naval, Aduana, SENASA y consorcio portuario para escalas ágiles en Panamax y Supramax.
+              Representación directa ante Prefectura Naval, Aduana y SENASA para buques Panamax, Kamsarmax y Supramax.
             </p>
-            <div class="beat-actions">
-              <a href="#contacto" class="btn-solid-light" data-i18n="beat3.ctaPrimary">Coordinar Escala</a>
-              <a href="#puerto" class="btn-outline-light" data-i18n="beat3.ctaSecondary">Ver Puerto Quequén</a>
+            <div class="hero-inline-actions">
+              <a href="#servicios" class="btn-solid-light" data-i18n="beat3.cta">Explorar Servicios</a>
             </div>
           </article>
+        </div>
+
+        <div class="hero-footer-bar" aria-hidden="true">
+          <span>Necochea · Buenos Aires · Argentina</span>
+          <span id="scroll-pct">00%</span>
         </div>
       </div>
     </section>
 
-    <!-- 2. Anchor Drop 3D + White Corporate Port Section -->
+    <!-- 2. Anchor Drop 3D + Puerto Quequén Interactive Specs -->
     <section id="puerto" class="port-band">
       <div class="port-layout">
-        <!-- Left: 3D Anchor Drop Viewport -->
         <div class="anchor-viewport-wrap">
           <canvas id="route-canvas" class="anchor-canvas" aria-label="Fondeo 3D de ancla naval en Puerto Quequén"></canvas>
           <div class="canvas-caption">
             <span id="route-phase" data-i18n="route.phase1">Superficie · Fondeo</span>
-            <span data-i18n="route.tag">Puerto Quequén · 14.4 m Calado</span>
+            <span>14.4 m / 47 ft</span>
           </div>
         </div>
 
-        <!-- Right: Crisp White Corporate Specs -->
         <div class="port-editorial">
-          <p class="section-kicker" data-i18n="port.eyebrow">Ubicación Estratégica</p>
-          <h2 class="section-heading" data-i18n="port.title">Puerto Quequén: salida directa al Atlántico</h2>
+          <h2 class="section-heading" data-i18n="port.title">Salida directa al Atlántico Sur</h2>
           <p class="section-lead" data-i18n="port.desc">
-            Situado entre Necochea y Quequén, nuestro puerto ofrece acceso directo desde el océano sin largas navegaciones fluviales, permitiendo completar carga en buques Panamax, Kamsarmax y Supramax con máxima eficiencia.
+            Puerto Quequén elimina las largas navegaciones fluviales. Ubicados entre Necochea y Quequén, operamos el acceso marítimo más profundo de la provincia de Buenos Aires para completar bodegas sin tiempos muertos.
           </p>
 
-          <dl class="manifest-table">
-            <div class="manifest-row">
-              <dt data-i18n="stat1.label">Calado operativo</dt>
-              <dd>14.4 m <span class="unit-muted">/ 47 ft</span></dd>
+          <div class="metrics-strip">
+            <div class="metric-cell">
+              <span class="metric-num">14.4 m</span>
+              <span class="metric-lbl" data-i18n="stat1.label">Calado operativo (47 ft)</span>
             </div>
-            <div class="manifest-row">
-              <dt data-i18n="stat2.label">Guardia en muelle y rada</dt>
-              <dd>24 / 7 / 365</dd>
+            <div class="metric-cell">
+              <span class="metric-num">0 nm</span>
+              <span class="metric-lbl" data-i18n="stat2.label">Tránsito fluvial previo</span>
             </div>
-            <div class="manifest-row">
-              <dt data-i18n="stat3.label">Posición geográfica</dt>
-              <dd>38°34'S · 58°42'W</dd>
+            <div class="metric-cell">
+              <span class="metric-num">24/7</span>
+              <span class="metric-lbl" data-i18n="stat3.label">Guardia en muelle y rada</span>
             </div>
-            <div class="manifest-row">
-              <dt data-i18n="stat4.label">Sitios especializados</dt>
-              <dd>6+ <span class="unit-muted" data-i18n="stat4.unit">terminales</span></dd>
+          </div>
+
+          <!-- Interactive Terminal Tabs -->
+          <div class="terminal-box">
+            <div class="terminal-tabs" role="tablist" aria-label="Terminales de Puerto Quequén">
+              <button type="button" class="term-tab active" data-term="grain" role="tab" aria-selected="true" data-i18n="term.tab1">Terminales Cerealeros</button>
+              <button type="button" class="term-tab" data-term="bulk" role="tab" aria-selected="false" data-i18n="term.tab2">Fertilizantes y Granel</button>
+              <button type="button" class="term-tab" data-term="anchorage" role="tab" aria-selected="false" data-i18n="term.tab3">Rada y Prácticos</button>
             </div>
-          </dl>
+            <p id="terminal-detail" class="terminal-detail" data-i18n="term.detail1">
+              Sitios especializados en carga de trigo, cebada, maíz, soja y girasol con cintas de alto rendimiento y acceso ferroviario y vial directo.
+            </p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. Light Slate Corporate Services Section -->
+    <!-- 3. Modern Interactive Master-Detail Services -->
     <section id="servicios" class="services-band">
       <div class="container">
-        <div class="services-header">
-          <div>
-            <p class="section-kicker" data-i18n="services.eyebrow">Operativa Portuaria</p>
-            <h2 class="section-heading" data-i18n="services.title">Servicios diseñados para buques graneleros</h2>
-          </div>
+        <div class="services-top">
+          <h2 class="section-heading" data-i18n="services.title">Operativa integral para graneleros</h2>
           <p class="section-lead" data-i18n="services.subtitle">
-            Cuidamos cada hora de estadía en muelle con seguimiento operativo en tiempo real y equipo local en Necochea.
+            Selecciona un área para ver el alcance operativo que cubrimos en cada escala.
           </p>
         </div>
 
-        <div class="services-grid">
-          <article class="service-item">
-            <h3 class="service-title" data-i18n="srv1.title">Agenciamiento General y Protector</h3>
-            <p class="service-desc" data-i18n="srv1.desc">
-              Representación integral del armador y fletador. Gestión de atraque, prácticos, remolcadores, Prefectura Naval y reportes diarios de operación.
-            </p>
-          </article>
+        <div class="master-detail">
+          <div class="service-tabs" role="tablist" aria-label="Servicios Marítimos">
+            <button type="button" class="srv-tab active" data-srv="agency" role="tab" aria-selected="true">
+              <span class="srv-idx">01</span>
+              <span class="srv-name" data-i18n="srv1.title">Agenciamiento General y Protector</span>
+              <span class="srv-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="srv-tab" data-srv="cargo" role="tab" aria-selected="false">
+              <span class="srv-idx">02</span>
+              <span class="srv-name" data-i18n="srv2.title">Carga a Granel y Estiba</span>
+              <span class="srv-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="srv-tab" data-srv="customs" role="tab" aria-selected="false">
+              <span class="srv-idx">03</span>
+              <span class="srv-name" data-i18n="srv3.title">Despacho Aduanero y SENASA</span>
+              <span class="srv-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="srv-tab" data-srv="crew" role="tab" aria-selected="false">
+              <span class="srv-idx">04</span>
+              <span class="srv-name" data-i18n="srv4.title">Tripulación y Provisiones</span>
+              <span class="srv-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
 
-          <article class="service-item">
-            <h3 class="service-title" data-i18n="srv2.title">Carga a Granel y Estiba</h3>
-            <p class="service-desc" data-i18n="srv2.desc">
-              Supervisión de embarques de cereales, oleaginosas y descarga de fertilizantes. Control de calado (draft survey) y secuencia de bodegas.
+          <div class="service-detail-panel" role="tabpanel">
+            <h3 id="srv-panel-title" class="panel-title" data-i18n="srv1.title">Agenciamiento General y Protector</h3>
+            <p id="srv-panel-desc" class="panel-desc" data-i18n="srv1.desc">
+              Representación integral del armador y fletador ante autoridades portuarias, garantizando previsibilidad en costos y tiempos de giro.
             </p>
-          </article>
-
-          <article class="service-item">
-            <h3 class="service-title" data-i18n="srv3.title">Despacho Aduanero y SENASA</h3>
-            <p class="service-desc" data-i18n="srv3.desc">
-              Tramitación ágil de conocimientos de embarque, certificados fitosanitarios, Statement of Facts (SOF) y documentación de exportación.
-            </p>
-          </article>
-
-          <article class="service-item">
-            <h3 class="service-title" data-i18n="srv4.title">Tripulación, Provisiones y Repuestos</h3>
-            <p class="service-desc" data-i18n="srv4.desc">
-              Cambios de tripulación, traslados, asistencia médica, provisión de víveres, agua dulce, combustible y despacho de repuestos en tránsito.
-            </p>
-          </article>
+            <ul id="srv-panel-list" class="panel-list">
+              <li data-i18n="srv1.b1">Coordinación de atraque, prácticos y remolcadores</li>
+              <li data-i18n="srv1.b2">Gestión ante Prefectura Naval Argentina y Consorcio de Gestión</li>
+              <li data-i18n="srv1.b3">Reportes diarios de operación (DPR) y control de PDA</li>
+            </ul>
+            <a href="#contacto" class="panel-cta" data-i18n="srv.cta">Solicitar presupuesto PDA →</a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 4. Clean White Corporate Contact / Port Call Desk -->
+    <!-- 4. Minimalist Architectural Contact -->
     <section id="contacto" class="contact-band">
       <div class="container contact-grid">
         <div class="contact-copy">
-          <p class="section-kicker" data-i18n="contact.eyebrow">Contacto Directo</p>
-          <h2 class="section-heading" data-i18n="contact.title">Coordina tu próxima escala en Puerto Quequén</h2>
+          <h2 class="section-heading" data-i18n="contact.title">Coordina tu próxima escala</h2>
           <p class="section-lead" data-i18n="contact.desc">
-            Envíanos el ETA estimado, porte del buque y operación prevista. Nuestro equipo en Necochea responde con presupuesto PDA y disponibilidad de sitio.
+            Envíanos el ETA estimado y características del buque. Nuestro equipo operativo en Necochea responde con cálculo PDA y ventana de muelle.
           </p>
 
-          <div class="contact-meta">
-            <div class="meta-block">
-              <span class="meta-label" data-i18n="contact.locLabel">Base Operativa</span>
-              <p>Necochea / Puerto Quequén, Buenos Aires, Argentina</p>
+          <dl class="office-facts">
+            <div>
+              <dt data-i18n="contact.locLabel">Oficina Operativa</dt>
+              <dd>Necochea · Puerto Quequén, Buenos Aires, Argentina</dd>
             </div>
-            <div class="meta-block">
-              <span class="meta-label" data-i18n="contact.emailLabel">Operaciones 24/7</span>
-              <p>ops@sealionsa.com.ar</p>
+            <div>
+              <dt data-i18n="contact.emailLabel">Mesa de Operaciones 24/7</dt>
+              <dd>ops@sealionsa.com.ar</dd>
             </div>
-          </div>
+            <div>
+              <dt data-i18n="contact.vhfLabel">Posición Portuaria</dt>
+              <dd>38°34'18"S · 58°42'05"W</dd>
+            </div>
+          </dl>
         </div>
 
         <form id="pda-form" class="pda-form">
           <div class="form-grid-2">
             <label>
-              <span data-i18n="form.vessel">Nombre del Buque / Empresa</span>
+              <span data-i18n="form.vessel">Buque / Armador</span>
               <input type="text" name="vessel" required placeholder="MV Sea Lion / Armador" />
             </label>
             <label>
-              <span data-i18n="form.email">Email de contacto</span>
+              <span data-i18n="form.email">Email</span>
               <input type="email" name="email" required placeholder="chartering@company.com" />
             </label>
           </div>
@@ -224,12 +236,12 @@
               <input type="date" name="eta" />
             </label>
             <label>
-              <span data-i18n="form.cargo">Tipo de Carga / Operación</span>
+              <span data-i18n="form.cargo">Operación</span>
               <select name="cargo">
                 <option value="grain" data-i18n="form.optGrain">Carga de Granos / Subproductos</option>
                 <option value="fertilizer" data-i18n="form.optFert">Descarga de Fertilizantes</option>
                 <option value="protecting" data-i18n="form.optProt">Agencia Protectora</option>
-                <option value="crew" data-i18n="form.optCrew">Cambio de Tripulación / Provisiones</option>
+                <option value="crew" data-i18n="form.optCrew">Tripulación / Provisiones</option>
               </select>
             </label>
           </div>
@@ -246,8 +258,8 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© 2026 SEA LION S.A. — <span data-i18n="footer.rights">Agencia Marítima · Necochea, Puerto Quequén, Argentina.</span></span>
-      <span>38°34'S · 58°42'W</span>
+      <span>© 2026 SEA LION S.A. — <span data-i18n="footer.rights">Agencia Marítima · Puerto Quequén, Argentina.</span></span>
+      <span>Necochea · 38°34'S 58°42'W</span>
     </div>
   </footer>
 

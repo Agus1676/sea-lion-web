@@ -8,8 +8,8 @@
   const preloader = document.getElementById('preloader');
   const preloaderBar = document.getElementById('preloader-bar');
   const preloaderPct = document.getElementById('preloader-pct');
-  const hatchElevationEl = document.getElementById('hatch-elevation');
   const scrollPctEl = document.getElementById('scroll-pct');
+  const topProgressEl = document.getElementById('top-progress');
   const beats = document.querySelectorAll('.beat');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,9 +17,8 @@
   let loadedCount = 0;
   let targetFrame = prefersReducedMotion ? TOTAL_FRAMES - 1 : 0;
   let currentFrame = targetFrame;
-  let rafId = null;
 
-  // --- Route 3D Canvas (121 frames: Grain Vortex -> Atlantic Route) ---
+  // --- Anchor Drop 3D Canvas (121 frames) ---
   const ROUTE_TOTAL = 121;
   const routeFramePath = (idx) => `route-frames/frame_${String(idx).padStart(3, '0')}.webp`;
   const routeCanvas = document.getElementById('route-canvas');
@@ -73,7 +72,6 @@
     }
   }
 
-  // Resize canvas to crisp devicePixelRatio
   function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.floor(window.innerWidth * dpr);
@@ -81,7 +79,6 @@
     drawFrame(Math.round(currentFrame));
   }
 
-  // Draw image with object-fit: cover behavior (focal point slightly right/center so ship stays centered on mobile)
   function drawFrame(index) {
     const safeIdx = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
     const img = images[safeIdx];
@@ -102,7 +99,6 @@
     ctx.drawImage(img, dx, dy, dw, dh);
   }
 
-  // Preload all frames progressively
   function preloadFrames() {
     for (let i = 0; i < TOTAL_FRAMES; i++) {
       const img = new Image();
@@ -114,7 +110,6 @@
         preloaderBar.style.width = `${pct}%`;
         preloaderPct.textContent = `${pct}%`;
 
-        // Draw first available frame immediately and dismiss preloader once enough frames are ready
         if (i === 0 || (prefersReducedMotion && i === TOTAL_FRAMES - 1)) {
           drawFrame(Math.round(currentFrame));
         }
@@ -126,15 +121,209 @@
       images[i] = img;
     }
 
-    // Safety timeout so preloader never blocks even on slow connections
     setTimeout(() => {
       preloader.classList.add('hidden');
       drawFrame(Math.round(currentFrame));
     }, 3500);
   }
 
-  // Compute scroll progress within heroStage & portSection
+  // Bilingual ES / EN Dictionary
+  const i18n = {
+    es: {
+      'nav.port': 'Puerto Quequén',
+      'nav.services': 'Servicios',
+      'nav.contact': 'Contacto',
+      'nav.cta': 'Solicitar Escala',
+      'beat1.title': 'Agencia Marítima en Puerto Quequén',
+      'beat1.desc': 'Atención integral de buques graneleros en Necochea. Operaciones continuas, despacho ágil y control total de carga a granel.',
+      'beat1.cta': 'Coordinar Escala',
+      'beat1.cue': 'Desliza para abrir bodegas ↓',
+      'beat2.title': '6 Bodegas. Precisión en cada tonelada.',
+      'beat2.desc': 'Supervisión de embarque de cereales, oleaginosas y descarga de fertilizantes con draft surveys y coordinación de estiba 24/7.',
+      'beat3.title': 'Del Atlántico a muelle sin demoras.',
+      'beat3.desc': 'Representación directa ante Prefectura Naval, Aduana y SENASA para buques Panamax, Kamsarmax y Supramax.',
+      'beat3.cta': 'Explorar Servicios',
+      'route.phase1': 'Superficie · Fondeo',
+      'route.phase2': 'Fondo Marino · Sonar 14.4 m',
+      'port.title': 'Salida directa al Atlántico Sur',
+      'port.desc': 'Puerto Quequén elimina las largas navegaciones fluviales. Ubicados entre Necochea y Quequén, operamos el acceso marítimo más profundo de la provincia de Buenos Aires para completar bodegas sin tiempos muertos.',
+      'stat1.label': 'Calado operativo (47 ft)',
+      'stat2.label': 'Tránsito fluvial previo',
+      'stat3.label': 'Guardia en muelle y rada',
+      'term.tab1': 'Terminales Cerealeros',
+      'term.tab2': 'Fertilizantes y Granel',
+      'term.tab3': 'Rada y Prácticos',
+      'term.detail1': 'Sitios especializados en carga de trigo, cebada, maíz, soja y girasol con cintas de alto rendimiento y acceso ferroviario y vial directo.',
+      'term.detail2': 'Operaciones de descarga de fertilizantes sólidos y líquidos en muelle dedicado con coordinación de camiones y almacenamiento fiscal.',
+      'term.detail3': 'Zona de fondeo exterior segura a minutos de escollera, con servicio permanente de practicaje y remolcadores.',
+      'services.title': 'Operativa integral para graneleros',
+      'services.subtitle': 'Selecciona un área para ver el alcance operativo que cubrimos en cada escala.',
+      'srv1.title': 'Agenciamiento General y Protector',
+      'srv1.desc': 'Representación integral del armador y fletador ante autoridades portuarias, garantizando previsibilidad en costos y tiempos de giro.',
+      'srv1.b1': 'Coordinación de atraque, prácticos y remolcadores',
+      'srv1.b2': 'Gestión ante Prefectura Naval Argentina y Consorcio de Gestión',
+      'srv1.b3': 'Reportes diarios de operación (DPR) y control de PDA',
+      'srv2.title': 'Carga a Granel y Estiba',
+      'srv2.desc': 'Supervisión técnica de embarques de granos, subproductos y descarga de fertilizantes en todas las bodegas.',
+      'srv2.b1': 'Planificación de secuencia de carga en las 6 bodegas',
+      'srv2.b2': 'Control de calados (Draft Survey) e inspección de bodegas',
+      'srv2.b3': 'Coordinación continua con terminales y estibadores',
+      'srv3.title': 'Despacho Aduanero y SENASA',
+      'srv3.desc': 'Tramitación documental precisa para evitar demoras en zarpada y emisión de conocimientos de embarque.',
+      'srv3.b1': 'Emisión de Notice of Readiness (NOR) y Statement of Facts (SOF)',
+      'srv3.b2': 'Certificados fitosanitarios ante SENASA y despacho aduanero',
+      'srv3.b3': 'Control y envío inmediato de Bills of Lading y manifiestos',
+      'srv4.title': 'Tripulación y Provisiones',
+      'srv4.desc': 'Soporte logístico completo para tripulantes, reparaciones menores y abastecimiento del buque en muelle o rada.',
+      'srv4.b1': 'Cambios de tripulación, migraciones y traslados en Necochea',
+      'srv4.b2': 'Asistencia médica, despacho de repuestos en tránsito y lanchas',
+      'srv4.b3': 'Provisión de víveres frescos, agua dulce y coordinación de bunkers',
+      'srv.cta': 'Solicitar presupuesto PDA →',
+      'contact.title': 'Coordina tu próxima escala',
+      'contact.desc': 'Envíanos el ETA estimado y características del buque. Nuestro equipo operativo en Necochea responde con cálculo PDA y ventana de muelle.',
+      'contact.locLabel': 'Oficina Operativa',
+      'contact.emailLabel': 'Mesa de Operaciones 24/7',
+      'contact.vhfLabel': 'Posición Portuaria',
+      'form.vessel': 'Buque / Armador',
+      'form.email': 'Email',
+      'form.eta': 'ETA Estimado',
+      'form.cargo': 'Operación',
+      'form.optGrain': 'Carga de Granos / Subproductos',
+      'form.optFert': 'Descarga de Fertilizantes',
+      'form.optProt': 'Agencia Protectora',
+      'form.optCrew': 'Tripulación / Provisiones',
+      'form.notes': 'Detalles de escala (DWT, bodegas, requerimientos)',
+      'form.submit': 'Solicitar PDA y Asistencia',
+      'form.sent': 'Solicitud recibida. Nuestro equipo operativo en Necochea responderá a la brevedad.',
+      'footer.rights': 'Agencia Marítima · Puerto Quequén, Argentina.'
+    },
+    en: {
+      'nav.port': 'Port Quequén',
+      'nav.services': 'Services',
+      'nav.contact': 'Contact',
+      'nav.cta': 'Request Port Call',
+      'beat1.title': 'Maritime Agency at Port Quequén',
+      'beat1.desc': 'Full-scale bulk carrier attendance in Necochea. Continuous 24/7 operations, fast clearance, and total dry-bulk cargo control.',
+      'beat1.cta': 'Schedule Port Call',
+      'beat1.cue': 'Scroll to open 6 cargo holds ↓',
+      'beat2.title': '6 Cargo Holds. Precision per ton.',
+      'beat2.desc': 'Supervision of grain, oilseed loading, and fertilizer discharge with draft surveys and 24/7 stowage coordination.',
+      'beat3.title': 'Open Atlantic to berth without delays.',
+      'beat3.desc': 'Direct representation before Coast Guard, Customs, and SENASA for Panamax, Kamsarmax, and Supramax vessels.',
+      'beat3.cta': 'Explore Services',
+      'route.phase1': 'Surface · Anchor Drop',
+      'route.phase2': 'Seabed · 14.4 m Sonar',
+      'port.title': 'Direct gateway to the South Atlantic',
+      'port.desc': 'Port Quequén eliminates long river transits. Located between Necochea and Quequén, we operate the deepest ocean gateway in Buenos Aires province for fast full-cargo and top-off turnarounds.',
+      'stat1.label': 'Operational draft (47 ft)',
+      'stat2.label': 'Prior river transit',
+      'stat3.label': 'Berth & anchorage watch',
+      'term.tab1': 'Grain Terminals',
+      'term.tab2': 'Fertilizers & Bulk',
+      'term.tab3': 'Anchorage & Pilots',
+      'term.detail1': 'Specialized berths for wheat, barley, corn, soybeans, and sunflower with high-capacity loaders and direct rail/truck access.',
+      'term.detail2': 'Dedicated berth operations for solid and liquid fertilizer discharge with coordinated trucking and bonded storage.',
+      'term.detail3': 'Safe outer anchorage minutes from the breakwater, supported by 24/7 pilotage and tug assistance.',
+      'services.title': 'Integrated bulk carrier operations',
+      'services.subtitle': 'Select an operational area to inspect the scope we cover on every port call.',
+      'srv1.title': 'General & Protecting Agency',
+      'srv1.desc': 'Comprehensive representation for shipowners and charterers before port authorities, ensuring predictable costs and fast turnarounds.',
+      'srv1.b1': 'Berth, pilot, and tugboat coordination',
+      'srv1.b2': 'Clearance before Argentine Coast Guard & Port Authority',
+      'srv1.b3': 'Daily Position Reports (DPR) and PDA cost control',
+      'srv2.title': 'Dry Bulk & Stevedoring',
+      'srv2.desc': 'Technical supervision of grain, by-product loading, and fertilizer discharge across all vessel holds.',
+      'srv2.b1': 'Loading sequence planning across all 6 cargo holds',
+      'srv2.b2': 'Draft surveys and hold cleanliness inspections',
+      'srv2.b3': 'Continuous coordination with terminals and stevedores',
+      'srv3.title': 'Customs & SENASA Clearance',
+      'srv3.desc': 'Accurate documentation handling to prevent sailing delays and ensure prompt Bill of Lading issuance.',
+      'srv3.b1': 'Notice of Readiness (NOR) and Statement of Facts (SOF)',
+      'srv3.b2': 'Phytosanitary certificates (SENASA) and export customs clearance',
+      'srv3.b3': 'Immediate verification and dispatch of Bills of Lading',
+      'srv4.title': 'Crew & Husbandry',
+      'srv4.desc': 'Complete logistical support for crew members, minor repairs, and vessel supply at berth or anchorage.',
+      'srv4.b1': 'Crew sign-on/off, immigration, and local Necochea transfers',
+      'srv4.b2': 'Medical assistance, ship spares clearance, and launch service',
+      'srv4.b3': 'Fresh provisions, freshwater supply, and bunkers coordination',
+      'srv.cta': 'Request PDA estimate →',
+      'contact.title': 'Plan your next port call',
+      'contact.desc': 'Send us your estimated ETA and vessel particulars. Our Necochea operations desk replies promptly with a PDA and berth outlook.',
+      'contact.locLabel': 'Operations Office',
+      'contact.emailLabel': '24/7 Operations Desk',
+      'contact.vhfLabel': 'Port Coordinates',
+      'form.vessel': 'Vessel / Shipowner',
+      'form.email': 'Email',
+      'form.eta': 'Estimated ETA',
+      'form.cargo': 'Operation',
+      'form.optGrain': 'Grain / By-products Loading',
+      'form.optFert': 'Fertilizer Discharge',
+      'form.optProt': 'Protecting Agency',
+      'form.optCrew': 'Crew / Provisions',
+      'form.notes': 'Port call details (DWT, holds, requirements)',
+      'form.submit': 'Request PDA & Attendance',
+      'form.sent': 'Request received. Our Necochea operations desk will reply shortly.',
+      'footer.rights': 'Maritime Agency · Port Quequén, Argentina.'
+    }
+  };
+
+  let currentLang = 'es';
+  let activeTerm = 'grain';
+  let activeSrv = 'agency';
+
+  // Interactive Terminal Tabs
+  const termTabs = document.querySelectorAll('.term-tab');
+  const termDetailEl = document.getElementById('terminal-detail');
+  const termMap = { grain: 'term.detail1', bulk: 'term.detail2', anchorage: 'term.detail3' };
+
+  function renderTerminalTab(key) {
+    activeTerm = key;
+    termTabs.forEach((btn) => {
+      const match = btn.dataset.term === key;
+      btn.classList.toggle('active', match);
+      btn.setAttribute('aria-selected', String(match));
+    });
+    if (termDetailEl) {
+      termDetailEl.textContent = i18n[currentLang][termMap[key]];
+    }
+  }
+
+  termTabs.forEach((btn) => btn.addEventListener('click', () => renderTerminalTab(btn.dataset.term)));
+
+  // Interactive Master-Detail Services
+  const srvTabs = document.querySelectorAll('.srv-tab');
+  const srvTitleEl = document.getElementById('srv-panel-title');
+  const srvDescEl = document.getElementById('srv-panel-desc');
+  const srvListEl = document.getElementById('srv-panel-list');
+  const srvPrefix = { agency: 'srv1', cargo: 'srv2', customs: 'srv3', crew: 'srv4' };
+
+  function renderServicePanel(key) {
+    activeSrv = key;
+    const prefix = srvPrefix[key];
+    const dict = i18n[currentLang];
+    srvTabs.forEach((btn) => {
+      const match = btn.dataset.srv === key;
+      btn.classList.toggle('active', match);
+      btn.setAttribute('aria-selected', String(match));
+    });
+    if (srvTitleEl) srvTitleEl.textContent = dict[`${prefix}.title`];
+    if (srvDescEl) srvDescEl.textContent = dict[`${prefix}.desc`];
+    if (srvListEl) {
+      const items = srvListEl.querySelectorAll('li');
+      items[0].textContent = dict[`${prefix}.b1`];
+      items[1].textContent = dict[`${prefix}.b2`];
+      items[2].textContent = dict[`${prefix}.b3`];
+    }
+  }
+
+  srvTabs.forEach((btn) => btn.addEventListener('click', () => renderServicePanel(btn.dataset.srv)));
+
   function updateScrollTarget() {
+    const docMax = document.documentElement.scrollHeight - window.innerHeight;
+    if (topProgressEl && docMax > 0) {
+      topProgressEl.style.width = `${Math.min(100, (window.scrollY / docMax) * 100)}%`;
+    }
+
     const rect = heroStage.getBoundingClientRect();
     const maxScroll = heroStage.offsetHeight - window.innerHeight;
     const scrolled = Math.max(0, -rect.top);
@@ -144,14 +333,12 @@
       targetFrame = progress * (TOTAL_FRAMES - 1);
     }
 
-    // Route section scroll progress (sticky 240vh on desktop, full viewport travel on mobile)
     if (portSection && !prefersReducedMotion) {
       const pRect = portSection.getBoundingClientRect();
       const maxPortScroll = portSection.offsetHeight - window.innerHeight;
       let routeProgress = 0;
 
       if (maxPortScroll > 80) {
-        // Sticky stage: hold start grain for first 10%, scrub 10%->90%, hold final map 90%->100%
         const raw = Math.max(0, Math.min(1, -pRect.top / maxPortScroll));
         routeProgress = Math.max(0, Math.min(1, (raw - 0.1) / 0.8));
       } else {
@@ -168,13 +355,9 @@
       }
     }
 
-    // Update HUD telemetry
     const pctInt = Math.round(progress * 100);
-    scrollPctEl.textContent = `${String(pctInt).padStart(2, '0')}%`;
-    const elevation = (Math.max(0, (progress - 0.18) / 0.72) * 14.5).toFixed(1);
-    hatchElevationEl.textContent = `${Math.min(14.5, Number(elevation)).toFixed(1)} m`;
+    if (scrollPctEl) scrollPctEl.textContent = `${String(pctInt).padStart(2, '0')}%`;
 
-    // Toggle narrative beats cleanly with brief deadzones to prevent overlap
     beats.forEach((beat) => beat.classList.remove('active'));
     if (progress < 0.26) {
       beats[0]?.classList.add('active');
@@ -196,7 +379,7 @@
       routeCurrent += rDiff * 0.12;
       drawRouteFrame(Math.round(routeCurrent));
     }
-    rafId = requestAnimationFrame(animate);
+    requestAnimationFrame(animate);
   }
 
   window.addEventListener('resize', () => {
@@ -205,141 +388,13 @@
   });
   window.addEventListener('scroll', updateScrollTarget, { passive: true });
 
-  // Bilingual ES / EN Dictionary
-  const i18n = {
-    es: {
-      'nav.vessel': 'Operaciones',
-      'nav.services': 'Servicios',
-      'nav.port': 'Puerto Quequén',
-      'nav.contact': 'Contacto',
-      'nav.cta': 'Solicitar Escala',
-      'hud.port': 'Puerto Quequén, Necochea · Argentina',
-      'hud.telemetry': 'ELEVACIÓN ESCOTILLAS',
-      'hud.vesselType': 'GEARLESS BULK CARRIER · 6 BODEGAS',
-      'beat1.tag': 'Agencia Marítima · Puerto Quequén',
-      'beat1.title': 'Agenciamiento Marítimo de Precisión',
-      'beat1.desc': 'Operaciones integrales para buques graneleros en la terminal atlántica más profunda de la provincia de Buenos Aires.',
-      'beat1.cue': 'Desliza para inspeccionar las 6 bodegas',
-      'beat2.tag': 'Capacidad Bulk Carrier',
-      'beat2.title': '6 Bodegas. Control Total de Carga.',
-      'beat2.desc': 'Coordinamos estiba, draft surveys y despacho de trigo, cebada, soja, maíz, girasol y fertilizantes las 24 horas.',
-      'beat3.tag': 'Asistencia 24/7/365',
-      'beat3.title': 'Del Mar Abierto a Muelle Sin Demoras',
-      'beat3.desc': 'Representación ante Prefectura Naval, Aduana, SENASA y consorcio portuario para escalas ágiles en Panamax y Supramax.',
-      'beat3.ctaPrimary': 'Coordinar Escala',
-      'beat3.ctaSecondary': 'Ver Puerto Quequén',
-      'services.eyebrow': 'Operativa Portuaria',
-      'services.title': 'Servicios diseñados para buques graneleros',
-      'services.subtitle': 'Cuidamos cada hora de estadía en muelle con seguimiento operativo en tiempo real y equipo local en Necochea.',
-      'srv1.title': 'Agenciamiento General y Protector',
-      'srv1.desc': 'Representación integral del armador y fletador. Gestión de atraque, prácticos, remolcadores, Prefectura Naval y reportes diarios de operación.',
-      'srv2.title': 'Carga a Granel y Estiba',
-      'srv2.desc': 'Supervisión de embarques de cereales, oleaginosas y descarga de fertilizantes. Control de calado (draft survey) y secuencia de bodegas.',
-      'srv3.title': 'Despacho Aduanero y SENASA',
-      'srv3.desc': 'Tramitación ágil de conocimientos de embarque, certificados fitosanitarios, Statement of Facts (SOF) y documentación de exportación.',
-      'srv4.title': 'Tripulación, Provisiones y Repuestos',
-      'srv4.desc': 'Cambios de tripulación, traslados, asistencia médica, provisión de víveres, agua dulce, combustible y despacho de repuestos en tránsito.',
-      'route.tag': 'Puerto Quequén · 14.4 m Calado',
-      'route.phase1': 'Superficie · Fondeo',
-      'route.phase2': 'Fondo Marino · Sonar 14.4 m',
-      'port.eyebrow': 'Ubicación Estratégica',
-      'port.title': 'Puerto Quequén: salida directa al Atlántico',
-      'port.desc': 'Situado entre Necochea y Quequén, nuestro puerto ofrece acceso directo desde el océano sin largas navegaciones fluviales, permitiendo completar carga en buques Panamax, Kamsarmax y Supramax con máxima eficiencia.',
-      'stat1.label': 'Calado operativo',
-      'stat2.label': 'Guardia en muelle y rada',
-      'stat3.label': 'Posición geográfica',
-      'stat4.label': 'Sitios especializados',
-      'stat4.unit': 'terminales',
-      'contact.eyebrow': 'Contacto Directo',
-      'contact.title': 'Coordina tu próxima escala en Puerto Quequén',
-      'contact.desc': 'Envíanos el ETA estimado, porte del buque y operación prevista. Nuestro equipo en Necochea responde con presupuesto PDA y disponibilidad de sitio.',
-      'contact.locLabel': 'Base Operativa',
-      'contact.emailLabel': 'Operaciones 24/7',
-      'form.vessel': 'Nombre del Buque / Empresa',
-      'form.email': 'Email de contacto',
-      'form.eta': 'ETA Estimado',
-      'form.cargo': 'Tipo de Carga / Operación',
-      'form.optGrain': 'Carga de Granos / Subproductos',
-      'form.optFert': 'Descarga de Fertilizantes',
-      'form.optProt': 'Agencia Protectora',
-      'form.optCrew': 'Cambio de Tripulación / Provisiones',
-      'form.notes': 'Detalles de escala (DWT, bodegas, requerimientos)',
-      'form.submit': 'Solicitar PDA y Asistencia',
-      'form.sent': 'Solicitud recibida. Nuestro equipo operativo en Necochea se pondrá en contacto a la brevedad.',
-      'footer.rights': 'Agencia Marítima · Necochea, Puerto Quequén, Argentina.'
-    },
-    en: {
-      'nav.vessel': 'Operations',
-      'nav.services': 'Services',
-      'nav.port': 'Port Quequén',
-      'nav.contact': 'Contact',
-      'nav.cta': 'Request Port Call',
-      'hud.port': 'Port Quequén, Necochea · Argentina',
-      'hud.telemetry': 'HATCH ELEVATION',
-      'hud.vesselType': 'GEARLESS BULK CARRIER · 6 HOLDS',
-      'beat1.tag': 'Maritime Agency · Port Quequén',
-      'beat1.title': 'Precision Maritime Agency',
-      'beat1.desc': 'Full-scale port agency for dry bulk carriers at the deepest Atlantic grain terminal in Buenos Aires province.',
-      'beat1.cue': 'Scroll to inspect all 6 cargo holds',
-      'beat2.tag': 'Bulk Carrier Capacity',
-      'beat2.title': '6 Cargo Holds. Total Stowage Control.',
-      'beat2.desc': 'We coordinate stevedoring, draft surveys, and loading of wheat, barley, soybeans, corn, sunflower, and fertilizers 24/7.',
-      'beat3.tag': '24/7/365 Attendance',
-      'beat3.title': 'Open Ocean to Berth Without Delays',
-      'beat3.desc': 'Full representation before Coast Guard, Customs, SENASA, and Port Authority for fast Panamax and Supramax turnarounds.',
-      'beat3.ctaPrimary': 'Schedule Port Call',
-      'beat3.ctaSecondary': 'View Port Quequén',
-      'services.eyebrow': 'Port Operations',
-      'services.title': 'Services engineered for bulk carriers',
-      'services.subtitle': 'We protect every hour of berth time with live operational tracking and our dedicated local team in Necochea.',
-      'srv1.title': 'General & Protecting Agency',
-      'srv1.desc': 'Comprehensive representation for owners and charterers. Berth coordination, pilots, tugs, Coast Guard clearance, and daily reports.',
-      'srv2.title': 'Dry Bulk & Stevedoring',
-      'srv2.desc': 'Supervision of grain, oilseed loading, and fertilizer discharge. Draft survey coordination and hold-by-hold stowage planning.',
-      'srv3.title': 'Customs & SENASA Clearance',
-      'srv3.desc': 'Fast handling of Bills of Lading, phytosanitary certificates, Statement of Facts (SOF), and export clearance paperwork.',
-      'srv4.title': 'Crew Change, Provisions & Spares',
-      'srv4.desc': 'Crew sign-on/off, transfers, medical assistance, fresh provisions, freshwater, bunkers coordination, and ship spares clearance.',
-      'route.tag': 'Port Quequén · 14.4 m Draft',
-      'route.phase1': 'Surface · Anchor Drop',
-      'route.phase2': 'Seabed · 14.4 m Sonar',
-      'port.eyebrow': 'Strategic Gateway',
-      'port.title': 'Port Quequén: direct Atlantic access',
-      'port.desc': 'Located between Necochea and Quequén, our port provides immediate ocean access with zero river transit delays, enabling top-off and full loading for Panamax, Kamsarmax, and Supramax vessels.',
-      'stat1.label': 'Operational draft',
-      'stat2.label': 'Berth & anchorage watch',
-      'stat3.label': 'Coordinates',
-      'stat4.label': 'Specialized berths',
-      'stat4.unit': 'terminals',
-      'contact.eyebrow': 'Direct Desk',
-      'contact.title': 'Plan your next Port Quequén call',
-      'contact.desc': 'Send us your estimated ETA, vessel DWT, and cargo scope. Our Necochea operations desk replies promptly with a PDA and berth outlook.',
-      'contact.locLabel': 'Operations Base',
-      'contact.emailLabel': '24/7 Operations',
-      'form.vessel': 'Vessel / Company Name',
-      'form.email': 'Contact Email',
-      'form.eta': 'Estimated ETA',
-      'form.cargo': 'Cargo / Operation Type',
-      'form.optGrain': 'Grain / By-products Loading',
-      'form.optFert': 'Fertilizer Discharge',
-      'form.optProt': 'Protecting Agency',
-      'form.optCrew': 'Crew Change / Provisions',
-      'form.notes': 'Port call details (DWT, holds, requirements)',
-      'form.submit': 'Request PDA & Attendance',
-      'form.sent': 'Request received. Our Necochea operations team will reply shortly.',
-      'footer.rights': 'Maritime Agency · Necochea, Port Quequén, Argentina.'
-    }
-  };
-
-  let currentLang = 'es';
   const langButtons = document.querySelectorAll('.lang-btn');
-
   function setLanguage(lang) {
     currentLang = lang;
     document.documentElement.lang = lang;
     document.title = lang === 'en'
-      ? 'SEA LION S.A. — Maritime Agency | Port Quequén, Necochea'
-      : 'SEA LION S.A. — Agencia Marítima | Puerto Quequén, Necochea';
+      ? 'SEA LION S.A. — Maritime Agency | Port Quequén'
+      : 'SEA LION S.A. — Agencia Marítima | Puerto Quequén';
     const vesselInput = document.querySelector('input[name="vessel"]');
     if (vesselInput) {
       vesselInput.placeholder = lang === 'en' ? 'MV Sea Lion / Shipowner' : 'MV Sea Lion / Armador';
@@ -354,14 +409,13 @@
       btn.classList.toggle('active', isMatch);
       btn.setAttribute('aria-pressed', String(isMatch));
     });
+    renderTerminalTab(activeTerm);
+    renderServicePanel(activeSrv);
     updateScrollTarget();
   }
 
-  langButtons.forEach((btn) => {
-    btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
-  });
+  langButtons.forEach((btn) => btn.addEventListener('click', () => setLanguage(btn.dataset.lang)));
 
-  // Form feedback
   const form = document.getElementById('pda-form');
   const feedback = document.getElementById('form-feedback');
   form.addEventListener('submit', (e) => {
@@ -370,22 +424,6 @@
     form.reset();
   });
 
-  // 3D Depth Scroll Reveals for editorial blocks
-  const revealTargets = document.querySelectorAll('.port-editorial, .services-intro, .service-row, .contact-copy, .pda-form');
-  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-    revealTargets.forEach((el) => el.classList.add('reveal-3d'));
-    const revealObs = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          revealObs.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.14 });
-    revealTargets.forEach((el) => revealObs.observe(el));
-  }
-
-  // Boot
   resizeCanvas();
   resizeRouteCanvas();
   preloadFrames();
