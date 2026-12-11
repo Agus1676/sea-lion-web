@@ -23,11 +23,29 @@
   const routeFramePath = (idx) => `route-frames/frame_${String(idx).padStart(3, '0')}.webp`;
   const routeCanvas = document.getElementById('route-canvas');
   const routeCtx = routeCanvas ? routeCanvas.getContext('2d') : null;
+  const anchorStage = document.getElementById('anchor-stage');
   const portSection = document.getElementById('puerto');
+  const portEditorial = document.querySelector('.port-editorial');
+  const heroBeatsEl = document.querySelector('.hero-beats');
   const routePhaseEl = document.getElementById('route-phase');
+  const draftCounterEl = document.getElementById('draft-counter');
   const routeImages = new Array(ROUTE_TOTAL);
   let routeTarget = 0;
   let routeCurrent = 0;
+  let heroScrollProgress = 0;
+  let portScrollProgress = 0;
+  let draftAnimated = false;
+
+  // Mouse 3D Parallax state
+  let targetMouseX = 0;
+  let targetMouseY = 0;
+  let mouseX = 0;
+  let mouseY = 0;
+
+  window.addEventListener('pointermove', (e) => {
+    targetMouseX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+    targetMouseY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+  }, { passive: true });
 
   function resizeRouteCanvas() {
     if (!routeCanvas || !routeCanvas.parentElement) return;
@@ -346,6 +364,20 @@
 
   srvTabs.forEach((btn) => btn.addEventListener('click', () => renderServicePanel(btn.dataset.srv)));
 
+  function animateDraftCounter() {
+    if (draftAnimated || !draftCounterEl) return;
+    draftAnimated = true;
+    const start = performance.now();
+    const duration = 900;
+    function step(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      draftCounterEl.textContent = `${(eased * 14.4).toFixed(1)} m`;
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
   function updateScrollTarget() {
     const docMax = document.documentElement.scrollHeight - window.innerHeight;
     if (topProgressEl && docMax > 0) {
@@ -356,6 +388,7 @@
     const maxScroll = heroStage.offsetHeight - window.innerHeight;
     const scrolled = Math.max(0, -rect.top);
     const progress = maxScroll > 0 ? Math.min(1, scrolled / maxScroll) : 0;
+    heroScrollProgress = progress;
 
     targetFrame = progress * (TOTAL_FRAMES - 1);
 
@@ -363,6 +396,14 @@
       const pRect = portSection.getBoundingClientRect();
       const maxPortScroll = portSection.offsetHeight - window.innerHeight;
       let routeProgress = 0;
+
+      // Clip-path 3D expansion as #puerto enters the viewport
+      if (anchorStage && window.innerWidth > 960) {
+        const entryProgress = Math.max(0, Math.min(1, (window.innerHeight - pRect.top) / (window.innerHeight * 0.85)));
+        const insetVal = ((1 - entryProgress) * 5).toFixed(2);
+        const radiusVal = ((1 - entryProgress) * 20).toFixed(1);
+        anchorStage.style.clipPath = `inset(${insetVal}% ${insetVal}% round ${radiusVal}px)`;
+      }
 
       if (maxPortScroll > 80) {
         const raw = Math.max(0, Math.min(1, -pRect.top / maxPortScroll));
@@ -373,7 +414,11 @@
         routeProgress = Math.max(0, Math.min(1, (startY - pRect.top) / (startY - endY + portSection.offsetHeight * 0.35)));
       }
 
+      portScrollProgress = routeProgress;
       routeTarget = routeProgress * (ROUTE_TOTAL - 1);
+      if (pRect.top < window.innerHeight * 0.65) {
+        animateDraftCounter();
+      }
       if (routePhaseEl) {
         routePhaseEl.textContent = routeProgress < 0.45
           ? i18n[currentLang]['route.phase1']
@@ -412,6 +457,27 @@
       routeCurrent += rDiff * 0.12;
       drawRouteFrame(Math.round(routeCurrent));
     }
+
+    // Subtle 3D Mouse Depth Parallax & Scroll Zoom on desktop
+    if (!prefersReducedMotion && window.innerWidth > 960) {
+      mouseX += (targetMouseX - mouseX) * 0.07;
+      mouseY += (targetMouseY - mouseY) * 0.07;
+
+      const heroZoom = 1.03 + heroScrollProgress * 0.04;
+      canvas.style.transform = `perspective(1200px) scale(${heroZoom.toFixed(4)}) rotateY(${(mouseX * 1.4).toFixed(2)}deg) rotateX(${(-mouseY * 1.0).toFixed(2)}deg)`;
+      if (heroBeatsEl) {
+        heroBeatsEl.style.transform = `translate3d(${(-mouseX * 10).toFixed(1)}px, ${(-mouseY * 6).toFixed(1)}px, 0)`;
+      }
+
+      if (routeCanvas) {
+        const anchorZoom = 1.03 + portScrollProgress * 0.06;
+        routeCanvas.style.transform = `perspective(1200px) scale(${anchorZoom.toFixed(4)}) rotateY(${(mouseX * 1.5).toFixed(2)}deg) rotateX(${(-mouseY * 1.1).toFixed(2)}deg)`;
+      }
+      if (portEditorial) {
+        portEditorial.style.transform = `translate3d(${(-mouseX * 12).toFixed(1)}px, ${(-mouseY * 7).toFixed(1)}px, 0)`;
+      }
+    }
+
     requestAnimationFrame(animate);
   }
 

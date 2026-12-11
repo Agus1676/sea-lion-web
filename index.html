@@ -97,11 +97,12 @@
       </div>
     </section>
 
-    <!-- 2. Anchor Drop 3D + Puerto Quequén Interactive Specs -->
+    <!-- 2. Full-Bleed Anchor Drop 3D + Puerto Quequén -->
     <section id="puerto" class="port-band">
       <div class="port-layout">
-        <div class="anchor-viewport-wrap">
+        <div id="anchor-stage" class="anchor-viewport-wrap">
           <canvas id="route-canvas" class="anchor-canvas" aria-label="Fondeo 3D de ancla naval en Puerto Quequén"></canvas>
+          <div class="port-scrim" aria-hidden="true"></div>
           <div class="canvas-caption">
             <span id="route-phase" data-i18n="route.phase1">Superficie · Fondeo</span>
             <span>14.4 m / 47 ft</span>
@@ -109,14 +110,14 @@
         </div>
 
         <div class="port-editorial">
-          <h2 class="section-heading" data-i18n="port.title">Salida directa al Atlántico Sur</h2>
-          <p class="section-lead" data-i18n="port.desc">
+          <h2 class="section-heading section-heading-light" data-i18n="port.title">Salida directa al Atlántico Sur</h2>
+          <p class="section-lead section-lead-light" data-i18n="port.desc">
             Puerto Quequén elimina las largas navegaciones fluviales. Ubicados entre Necochea y Quequén, operamos el acceso marítimo más profundo de la provincia de Buenos Aires para completar bodegas sin tiempos muertos.
           </p>
 
-          <div class="metrics-strip">
+          <div class="metrics-strip metrics-strip-light">
             <div class="metric-cell">
-              <span class="metric-num">14.4 m</span>
+              <span id="draft-counter" class="metric-num">14.4 m</span>
               <span class="metric-lbl" data-i18n="stat1.label">Calado operativo (47 ft)</span>
             </div>
             <div class="metric-cell">
@@ -136,7 +137,7 @@
               <button type="button" class="term-tab" data-term="bulk" role="tab" aria-selected="false" data-i18n="term.tab2">Fertilizantes y Granel</button>
               <button type="button" class="term-tab" data-term="anchorage" role="tab" aria-selected="false" data-i18n="term.tab3">Rada y Prácticos</button>
             </div>
-            <p id="terminal-detail" class="terminal-detail" data-i18n="term.detail1">
+            <p id="terminal-detail" class="terminal-detail terminal-detail-light" data-i18n="term.detail1">
               Sitios especializados en carga de trigo, cebada, maíz, soja y girasol con cintas de alto rendimiento y acceso ferroviario y vial directo.
             </p>
           </div>
