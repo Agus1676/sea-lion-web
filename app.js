@@ -15,8 +15,8 @@
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const images = new Array(TOTAL_FRAMES);
   let loadedCount = 0;
-  let targetFrame = prefersReducedMotion ? TOTAL_FRAMES - 1 : 0;
-  let currentFrame = targetFrame;
+  let targetFrame = 0;
+  let currentFrame = 0;
 
   // --- Anchor Drop 3D Canvas (121 frames) ---
   const ROUTE_TOTAL = 121;
@@ -26,8 +26,8 @@
   const portSection = document.getElementById('puerto');
   const routePhaseEl = document.getElementById('route-phase');
   const routeImages = new Array(ROUTE_TOTAL);
-  let routeTarget = prefersReducedMotion ? ROUTE_TOTAL - 1 : 0;
-  let routeCurrent = routeTarget;
+  let routeTarget = 0;
+  let routeCurrent = 0;
 
   function resizeRouteCanvas() {
     if (!routeCanvas || !routeCanvas.parentElement) return;
@@ -38,11 +38,27 @@
     drawRouteFrame(Math.round(routeCurrent));
   }
 
+  function findNearestLoaded(arr, idx, total) {
+    const target = arr[idx];
+    if (target && target.complete && target.naturalWidth > 0) return target;
+    for (let offset = 1; offset < total; offset++) {
+      if (idx - offset >= 0) {
+        const prev = arr[idx - offset];
+        if (prev && prev.complete && prev.naturalWidth > 0) return prev;
+      }
+      if (idx + offset < total) {
+        const next = arr[idx + offset];
+        if (next && next.complete && next.naturalWidth > 0) return next;
+      }
+    }
+    return null;
+  }
+
   function drawRouteFrame(index) {
     if (!routeCtx || !routeCanvas) return;
     const safeIdx = Math.max(0, Math.min(ROUTE_TOTAL - 1, index));
-    const img = routeImages[safeIdx];
-    if (!img || !img.complete || img.naturalWidth === 0) return;
+    const img = findNearestLoaded(routeImages, safeIdx, ROUTE_TOTAL);
+    if (!img) return;
 
     const cw = routeCanvas.width;
     const ch = routeCanvas.height;
@@ -59,17 +75,23 @@
   }
 
   function preloadRouteFrames() {
+    // Load key frames first (every 4th), then fill remaining frames
+    const order = [];
+    for (let i = 0; i < ROUTE_TOTAL; i += 4) order.push(i);
     for (let i = 0; i < ROUTE_TOTAL; i++) {
+      if (i % 4 !== 0) order.push(i);
+    }
+    order.forEach((i) => {
       const img = new Image();
       img.decoding = 'async';
       img.src = routeFramePath(i + 1);
       img.onload = () => {
-        if (i === 0 || (prefersReducedMotion && i === ROUTE_TOTAL - 1)) {
+        if (i === 0 || Math.abs(i - routeCurrent) <= 4) {
           drawRouteFrame(Math.round(routeCurrent));
         }
       };
       routeImages[i] = img;
-    }
+    });
   }
 
   function resizeCanvas() {
@@ -81,8 +103,8 @@
 
   function drawFrame(index) {
     const safeIdx = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
-    const img = images[safeIdx];
-    if (!img || !img.complete || img.naturalWidth === 0) return;
+    const img = findNearestLoaded(images, safeIdx, TOTAL_FRAMES);
+    if (!img) return;
 
     const cw = canvas.width;
     const ch = canvas.height;
@@ -100,7 +122,13 @@
   }
 
   function preloadFrames() {
+    // Load key frames first (every 4th) so scroll works immediately on slow networks
+    const order = [];
+    for (let i = 0; i < TOTAL_FRAMES; i += 4) order.push(i);
     for (let i = 0; i < TOTAL_FRAMES; i++) {
+      if (i % 4 !== 0) order.push(i);
+    }
+    order.forEach((i) => {
       const img = new Image();
       img.decoding = 'async';
       img.src = framePath(i + 1);
@@ -110,16 +138,16 @@
         preloaderBar.style.width = `${pct}%`;
         preloaderPct.textContent = `${pct}%`;
 
-        if (i === 0 || (prefersReducedMotion && i === TOTAL_FRAMES - 1)) {
+        if (i === 0 || Math.abs(i - currentFrame) <= 4) {
           drawFrame(Math.round(currentFrame));
         }
-        if (loadedCount >= 30 && !preloader.classList.contains('hidden')) {
+        if (loadedCount >= 24 && !preloader.classList.contains('hidden')) {
           preloader.classList.add('hidden');
           drawFrame(Math.round(currentFrame));
         }
       };
       images[i] = img;
-    }
+    });
 
     setTimeout(() => {
       preloader.classList.add('hidden');
@@ -329,11 +357,9 @@
     const scrolled = Math.max(0, -rect.top);
     const progress = maxScroll > 0 ? Math.min(1, scrolled / maxScroll) : 0;
 
-    if (!prefersReducedMotion) {
-      targetFrame = progress * (TOTAL_FRAMES - 1);
-    }
+    targetFrame = progress * (TOTAL_FRAMES - 1);
 
-    if (portSection && !prefersReducedMotion) {
+    if (portSection) {
       const pRect = portSection.getBoundingClientRect();
       const maxPortScroll = portSection.offsetHeight - window.innerHeight;
       let routeProgress = 0;
@@ -353,6 +379,13 @@
           ? i18n[currentLang]['route.phase1']
           : i18n[currentLang]['route.phase2'];
       }
+    }
+
+    if (prefersReducedMotion) {
+      currentFrame = targetFrame;
+      routeCurrent = routeTarget;
+      drawFrame(Math.round(currentFrame));
+      drawRouteFrame(Math.round(routeCurrent));
     }
 
     const pctInt = Math.round(progress * 100);
